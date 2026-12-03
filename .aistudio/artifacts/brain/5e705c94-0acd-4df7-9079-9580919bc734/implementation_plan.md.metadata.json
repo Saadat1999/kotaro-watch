@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan for Kotaro Watch, a cozy lavender-and-violet Android companion app for the n.eko streaming instance at watch.imrtl.dev, detailing portrait 16:9 video + chat layout, landscape fullscreen with slide-in right chat panel, theme system with dark mode toggle, and single-session WebView architecture.",
+  "updatedAt": "2026-12-02T21:17:57.979834562Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

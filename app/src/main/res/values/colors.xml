@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kotaro_splash_bg">#FF493078</color>
+    <color name="kotaro_lavender_primary">#FF7651B8</color>
+    <color name="kotaro_deep_purple">#FF493078</color>
+    <color name="kotaro_soft_lavender">#FFB9A3E8</color>
+    <color name="kotaro_light_bg">#FFF5F0FC</color>
+    <color name="kotaro_dark_bg">#FF171322</color>
+    <color name="kotaro_accent">#FFA779E8</color>
+</resources>

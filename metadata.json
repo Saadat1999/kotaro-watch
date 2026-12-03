@@ -1,0 +1,6 @@
+{
+  "name": "Kotaro Watch",
+  "description": "A cozy lavender-themed Android streaming companion for Kotaro Watch (n.eko) with portrait video-and-chat split and landscape fullscreen chat overlay.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
