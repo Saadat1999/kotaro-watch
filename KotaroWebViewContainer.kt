@@ -42,9 +42,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 class KotaroWebViewController {
     internal var webView: WebView? = null
     internal var customViewCallback: WebChromeClient.CustomViewCallback? = null
+    internal var defaultUrl: String = "https://watch.imrtl.dev"
 
     fun reload() {
-        webView?.reload()
+        val wv = webView ?: return
+        val currentUrl = wv.url
+        if (currentUrl.isNullOrBlank() || currentUrl == "about:blank" || !currentUrl.startsWith("http")) {
+            wv.loadUrl(defaultUrl)
+        } else {
+            wv.reload()
+        }
     }
 
     fun goBack(): Boolean {
@@ -182,6 +189,7 @@ fun KotaroWebViewHost(
                 setSupportMultipleWindows(true)
                 mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                 cacheMode = WebSettings.LOAD_DEFAULT
+                userAgentString = userAgentString.replace("; wv", "")
             }
 
             addJavascriptInterface(
@@ -192,8 +200,11 @@ fun KotaroWebViewHost(
             )
 
             webViewClient = object : WebViewClient() {
+                private var mainFrameError = false
+
                 override fun onPageStarted(view: WebView?, pageUrl: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, pageUrl, favicon)
+                    mainFrameError = false
                     currentOnCanGoBack(view?.canGoBack() == true)
                 }
 
@@ -201,14 +212,16 @@ fun KotaroWebViewHost(
                     super.onPageFinished(view, pageUrl)
                     CookieManager.getInstance().flush()
                     currentOnCanGoBack(view?.canGoBack() == true)
-                    currentOnReady()
-                    view?.evaluateJavascript(
-                        NekoScriptInjector.buildSyncScript(
-                            isDark = currentIsDark,
-                            isFullscreen = currentIsFullscreen
-                        ),
-                        null
-                    )
+                    if (!mainFrameError) {
+                        currentOnReady()
+                        view?.evaluateJavascript(
+                            NekoScriptInjector.buildSyncScript(
+                                isDark = currentIsDark,
+                                isFullscreen = currentIsFullscreen
+                            ),
+                            null
+                        )
+                    }
                 }
 
                 override fun onReceivedError(
@@ -218,6 +231,7 @@ fun KotaroWebViewHost(
                 ) {
                     super.onReceivedError(view, request, error)
                     if (request?.isForMainFrame == true) {
+                        mainFrameError = true
                         val reason = error?.description?.toString()?.ifBlank { null }
                             ?: "Unable to reach watch.imrtl.dev"
                         currentOnError(reason)
@@ -229,6 +243,7 @@ fun KotaroWebViewHost(
                     handler: SslErrorHandler?,
                     error: SslError?
                 ) {
+                    mainFrameError = true
                     handler?.cancel()
                     currentOnError("Secure connection verification failed.")
                 }
